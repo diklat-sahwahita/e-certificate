@@ -1,51 +1,262 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>E-Sertifikat Diklat Online Sahwahita</title><link rel="stylesheet" href="style.css"></head><body>
-<header><img src="logo.png" alt="Logo"><div><h1>E-Sertifikat Diklat Online Sahwahita</h1><p>Isi data, bayar Rp25.000, unduh sertifikat</p></div><span class="sp"></span><button class="ghost sm hide" id="out">Keluar</button></header>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E-Sertifikat Diklat Online Sahwahita</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Playfair+Display:ital,wght@1,600&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#14213d;--mut:#5b6784;--line:#d9deea;--navy:#0e2a5c;--gold:#c9971c;--onnavy:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--panel:#121b30;--ink:#e8ecf5;--mut:#9aa6c2;--line:#26324f;--navy:#1d3f85;--gold:#e0b13a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1220;--panel:#121b30;--ink:#e8ecf5;--mut:#9aa6c2;--line:#26324f;--navy:#1d3f85;--gold:#e0b13a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif}
+header{background:var(--navy);color:var(--onnavy);display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:4px solid var(--gold)}
+header img{width:52px;height:52px;border-radius:50%;background:#fff}
+header h1{font:700 22px "Cormorant Garamond",serif;margin:0;letter-spacing:.3px}
+header p{margin:0;font-size:13px;opacity:.85}
+main{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:18px;padding:18px;max-width:1400px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+input,textarea,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:130px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:600 14px inherit;font-family:inherit;padding:9px 14px;border-radius:6px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar .grow{flex:1;min-width:160px}
+.view{overflow-x:auto}
+canvas{width:100%;max-width:640px;margin:auto;height:auto;display:block;border:1px solid var(--line);border-radius:4px;background:#fff}
+.msg{font-size:13px;color:var(--mut);min-height:20px;margin-top:8px}
+.hint{font-size:12px;color:var(--mut);margin:4px 0 0}
+body.pes main{display:none}body.pes.ok main{display:block;max-width:720px}
+body.pes #cfg,body.pes #prev,body.pes #next,body.pes #pil,body.pes #pdf{display:none}
+body.lock main{display:none}
+#tb td,#tb th{border-bottom:1px solid var(--line);padding:6px;text-align:left;font-size:13px}
+</style>
+</head>
+<body>
+<header><img id="hl" alt="Logo Diklat Online Sahwahita" src="logo.png"><div><h1>Diklat Online Sahwahita</h1><p>E-Certificate</p></div></header>
+
+<section id="pes" class="card" hidden style="max-width:560px;margin:18px auto">
+<h2>Pendaftaran &amp; Unduh E-Sertifikat</h2>
+<div style="text-align:center;margin:4px 0 14px;padding:12px;border:1px dashed var(--line);border-radius:8px">
+<strong>Langkah 1: Scan QRIS dan bayar Rp25.000</strong>
+<img src="qris.jpg" alt="QRIS pembayaran Sahwahita Merchant" style="display:block;max-width:300px;width:100%;margin:10px auto;background:#fff">
+<p class="hint">Bayar lewat aplikasi bank atau e-wallet apa saja. Simpan screenshot bukti pembayaran, lalu isi data di bawah (Langkah 2).</p></div>
+<strong>Langkah 2: Isi data dan unggah bukti</strong>
+<label for="p_nama">Nama lengkap (beserta gelar)</label><input id="p_nama">
+<label for="p_nip">NIP / NIPPPK</label><input id="p_nip" inputmode="numeric">
+<label for="p_sek">Sekolah</label><input id="p_sek">
+<label for="p_file">Bukti pembayaran Rp25.000 (screenshot real time, transfer bank/e-wallet ke QRIS Sahwahita Merchant)</label><input id="p_file" type="file" accept="image/*">
+<div class="bar" style="margin-top:12px"><button id="p_kirim">Kirim pendaftaran</button><button id="p_cek" class="alt">Cek status / tampilkan sertifikat</button></div>
+<div class="msg" id="p_msg" role="status"></div></section>
+
+<section id="adm" class="card" hidden style="max-width:1364px;margin:18px auto 0">
+<h2>Admin</h2><div class="bar"><input id="pw" type="password" placeholder="Kata sandi admin" class="grow"><button id="login">Masuk</button><button id="saveCfg" class="alt">Simpan pengaturan</button><button id="reload" class="alt">Muat ulang peserta</button></div>
+<div class="view"><table id="tb" style="width:100%;border-collapse:collapse"></table></div><div class="msg" id="a_msg" role="status"></div></section>
+
 <main>
-<section id="auth" class="card"><h2 id="atitle">Masuk</h2>
-<label>Email</label><input id="em" type="email" autocomplete="email"><label>Kata sandi (min. 6 karakter)</label><input id="pw" type="password" autocomplete="current-password">
-<button id="go">Masuk</button> <button class="ghost" id="sw">Belum punya akun? Daftar</button><div id="amsg"></div></section>
-<section id="app" class="hide">
-<div class="card"><h2>1. Data peserta</h2><label>Nama lengkap</label><input id="nama"><label>NIP / NIPPPK</label><input id="nip" inputmode="numeric"><label>Sekolah</label><input id="sek"></div>
-<div class="card"><h2>2. Pembayaran Rp25.000</h2><div class="grid"><div><img class="qris" src="qris.jpg" alt="QRIS Sahwahita Merchant"></div>
-<div><p><b>Transfer ke QRIS SAHWAHITA MERCHANT</b><br>SAHWAHITA, EDUKASI<br>NMID: ID1026602412383</p><p><b>Nominal tepat Rp25.000</b>, lewat m-banking atau e-wallet.</p>
-<div class="msg info">Unggah <b>screenshot bukti transfer yang baru diambil</b> (maks. 15 menit lalu). Selain bukti transfer bank/e-wallet, foto layar dari kamera, atau gambar lama akan ditolak.</div></div></div>
-<label>Metode</label><select id="met"><option>Bank (m-banking)</option><option>E-wallet</option></select>
-<label>Screenshot bukti transfer</label><input type="file" id="bukti" accept="image/png,image/jpeg,image/webp"><button id="kirim">Kirim data &amp; bukti bayar</button><div id="pmsg"></div></div>
-<div class="card"><h2>3. Status &amp; sertifikat</h2><div id="status">Belum ada pengiriman.</div><div id="cb" class="hide"><canvas id="cert"></canvas><button id="dl">Unduh sertifikat (PNG)</button></div></div>
-</section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js"></script><script src="common.js"></script>
+<section class="card" id="cfg">
+<h2>Data kegiatan</h2>
+<label for="judul">Nama diklat</label><input id="judul" value="Diklat Online Pembelajaran Mendalam">
+<div class="row"><div><label for="tm">Tanggal mulai</label><input id="tm" type="date"></div><div><label for="ts">Tanggal selesai</label><input id="ts" type="date"></div></div>
+<div class="row"><div><label for="jp">Total JP (otomatis dari daftar materi)</label><input id="jp" type="number" readonly value="32"></div><div><label for="tempat">Tempat terbit</label><input id="tempat" value="Bali"></div></div>
+<div class="row"><div><label for="tt">Tanggal terbit</label><input id="tt" type="date"></div><div><label for="mulai">Nomor awal</label><input id="mulai" type="number" min="1" value="1"></div></div>
+<label for="fmt">Format nomor ({n} = urut, {bln} = bulan romawi, {thn} = tahun)</label><input id="fmt" value="{n}/DIKLAT-SAHWAHITA/{bln}/{thn}">
+<h2 style="margin-top:18px">Daftar materi</h2>
+<label for="materi">Satu materi per baris, format: Nama materi | JP</label><textarea id="materi" style="min-height:170px">Materi 1 | 4
+Materi 2 | 4
+Materi 3 | 4
+Materi 4 | 4
+Materi 5 | 4
+Materi 6 | 4
+Materi 7 | 4
+Materi 8 | 4</textarea>
+<label for="linkqr">Tautan di dalam QR code</label><input id="linkqr" value="https://drive.google.com/drive/folders/1regdFv87LoedW2hzva91onqoMzvCD4ev?usp=sharing">
+<h2 style="margin-top:18px">Penandatangan</h2>
+<label for="ttd">Nama</label><input id="ttd" value="Nama Penyelenggara, S.Pd.">
+<div class="row"><div><label for="nip">NIP / keterangan</label><input id="nip" placeholder="NIP. 1980xxxx"></div><div><label for="jab">Jabatan</label><input id="jab" value="Direktur"></div></div>
+<label for="img">Ganti gambar tanda tangan/stempel (opsional, sudah ada bawaan)</label><input id="img" type="file" accept="image/png,image/jpeg">
+<h2 style="margin-top:18px">Daftar peserta</h2>
+<label for="nama">Satu nama per baris</label><textarea id="nama" placeholder="Made Sari, S.Pd.&#10;Komang Adi, S.Pd.">Made Sari, S.Pd.
+Komang Adi, S.Pd.
+Ketut Ayu Lestari, S.Pd.</textarea>
+<label for="csv">Atau muat dari berkas teks / CSV (kolom pertama = nama)</label><input id="csv" type="file" accept=".txt,.csv">
+<p class="hint">Daftar peserta diambil otomatis dari peserta yang sudah disetujui.</p>
+</section>
+<section class="card">
+<div class="bar">
+<button class="alt" id="prev" aria-label="Peserta sebelumnya">‹</button>
+<select id="pil" class="grow" aria-label="Pilih peserta"></select>
+<button class="alt" id="next" aria-label="Peserta berikutnya">›</button>
+<button id="png">Unduh PNG</button>
+<button id="pdf">Unduh PDF A4 semua</button>
+</div>
+<div class="view"><canvas id="cv" width="2110" height="2982"></canvas></div>
+<div class="msg" id="msg" role="status"></div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-let reg=false,me=null,cfg=DEF,last=null;
-$("sw").onclick=()=>{reg=!reg;$("atitle").textContent=$("go").textContent=reg?"Daftar":"Masuk";$("sw").textContent=reg?"Sudah punya akun? Masuk":"Belum punya akun? Daftar"};
-$("go").onclick=async()=>{const c={email:$("em").value.trim(),password:$("pw").value};
- const{error}=reg?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);
- if(error)return note("amsg",esc(error.message),"err");if(reg)note("amsg","Akun dibuat. Jika diminta, cek email untuk konfirmasi lalu masuk.","ok")};
-$("out").onclick=()=>sb.auth.signOut();
-sb.auth.onAuthStateChange((_,s)=>{me=s?.user||null;$("auth").classList.toggle("hide",!!me);$("app").classList.toggle("hide",!me);$("out").classList.toggle("hide",!me);if(me)refresh()});
-async function refresh(){cfg=await getCfg();
- const{data}=await sb.from("payments").select("*").eq("user_id",me.id).order("created_at",{ascending:false}).limit(1);last=data?.[0]||null;
- if(!last){$("status").textContent="Belum ada pengiriman.";$("cb").classList.add("hide");return}
- const t={pending:"Menunggu verifikasi admin",approved:"Pembayaran terverifikasi",rejected:"Ditolak"+(last.note?": "+esc(last.note):"")+". Silakan kirim ulang."};
- $("status").innerHTML=`<span class="tag ${last.status}">${t[last.status]}</span> ${esc(last.nama)}`;
- $("cb").classList.toggle("hide",last.status!=="approved");if(last.status==="approved")drawCert($("cert"),cfg,{nomor:last.nomor,nama:last.nama,nip:last.nip,sek:last.sekolah})}
-function pack(file,stamp){return new Promise(async res=>{const i=await loadImg(URL.createObjectURL(file));let sc=Math.min(1,1100/i.width);
- const c=document.createElement("canvas");c.width=i.width*sc;c.height=i.height*sc;const g=c.getContext("2d");g.drawImage(i,0,0,c.width,c.height);
- g.fillStyle="rgba(13,27,61,.85)";g.fillRect(0,c.height-28,c.width,28);g.fillStyle="#f3d98b";g.font="14px sans-serif";g.fillText(stamp,8,c.height-9);
- c.toBlob(b=>res({b,w:i.width,h:i.height}),"image/jpeg",.8)})}
-async function sha(f){const b=await crypto.subtle.digest("SHA-256",await f.arrayBuffer());return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,16)}
-$("kirim").onclick=async()=>{const d={nama:$("nama").value.trim(),nip:$("nip").value.replace(/\s/g,""),sek:$("sek").value.trim()},f=$("bukti").files[0];
- if(!d.nama||!d.nip||!d.sek)return note("pmsg","Nama, NIP/NIPPPK, dan sekolah wajib diisi.","err");
- if(!/^\d{8,20}$/.test(d.nip))return note("pmsg","NIP/NIPPPK harus angka (8–20 digit).","err");
- if(!f)return note("pmsg","Unggah screenshot bukti transfer.","err");
- if(!/^image\/(png|jpeg|webp)$/.test(f.type))return note("pmsg","Ditolak: file harus gambar screenshot.","err");
- const age=Date.now()-f.lastModified;if(age>15*60*1000||age<-60000)return note("pmsg","Ditolak: bukan screenshot real time. Ambil screenshot baru (maks. 15 menit) lalu unggah.","err");
- $("kirim").disabled=true;try{const now=new Date(),p=await pack(f,"Diunggah "+now.toLocaleString("id-ID")+" | "+d.nama+" | Rp25.000");
-  if(p.w>p.h)throw Error("Ditolak: gambar landscape. Screenshot m-banking/e-wallet berbentuk potret.");
-  const path=me.id+"/"+Date.now()+".jpg";const u=await sb.storage.from("bukti").upload(path,p.b,{contentType:"image/jpeg"});if(u.error)throw u.error;
-  const r=await sb.from("payments").insert({nama:d.nama,nip:d.nip,sekolah:d.sek,method:$("met").value,proof_path:path,shot_at:new Date(f.lastModified).toISOString(),hash:await sha(f)});
-  if(r.error)throw r.error;note("pmsg","Terkirim. Menunggu verifikasi admin.","ok");refresh()}
- catch(e){note("pmsg",esc(e.message||"Gagal mengirim"),"err")}$("kirim").disabled=false};
-$("dl").onclick=()=>{const a=document.createElement("a");a.href=$("cert").toDataURL("image/png");a.download="Sertifikat-"+last.nama.replace(/\W+/g,"_")+".png";a.click()};
-</script></body></html>
+/* ====== PENGATURAN: tempel URL Web App Apps Script (yang berakhiran /exec) ====== */
+const API='PASTE_URL_WEB_APP_DI_SINI';
+/* ================================================================================ */
+const MODE=new URLSearchParams(location.search).get('mode')||'';
+const $=id=>document.getElementById(id);
+const S=2,TW=1055,TH=1491,W=TW*S,H=TH*S,NAVY='#0f2160',GOLD='#c9971c';
+const tpl=new Image();tpl.onload=()=>{if(typeof render==='function')render()};tpl.src='template.jpg';
+const logo=new Image();logo.src='logo.png';
+let sig=null,idx=0;
+const sg0=new Image();sg0.onload=()=>{if(!sig){sig=sg0;if(typeof render==='function')render()}};sg0.src='ttd.png';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ids=['judul','tm','ts','jp','tempat','tt','mulai','fmt','ttd','nip','jab','nama','materi','linkqr'];
+const today=new Date().toISOString().slice(0,10);
+ids.forEach(i=>{const v=store.get('sk_'+i);if(v!==null)$(i).value=v});
+if(!$('tm').value)$('tm').value=today;if(!$('ts').value)$('ts').value=today;if(!$('tt').value)$('tt').value=today;
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const tgl=s=>s?new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
+const names=()=>$('nama').value.split('\n').map(s=>s.trim()).filter(Boolean);
+function nomor(i){const d=new Date(($('tt').value||today)+'T00:00:00');const n=String(+$('mulai').value+(window.URUTS?URUTS[i]-1:i)+(window.OFF||0)).padStart(3,'0');return $('fmt').value.replace('{n}',n).replace('{bln}',ROM[d.getMonth()]).replace('{thn}',d.getFullYear())}
+function parseMateri(){return $('materi').value.split('\n').map(s=>s.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s*[|\t;]\s*(\d+)\s*$/);return m?[m[1],+m[2]]:[l,0]})}
+function qr(c,x,y,s){if(typeof qrcode==='undefined')return;try{const q=qrcode(0,'M');q.addData($('linkqr').value);q.make();const n=q.getModuleCount(),pad=Math.round(s*0.07),m=(s-2*pad)/n;c.fillStyle='#fff';c.fillRect(x,y,s,s);c.strokeStyle=GOLD;c.lineWidth=1.5;c.strokeRect(x,y,s,s);c.fillStyle='#0b1b3f';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))c.fillRect(x+pad+k*m,y+pad+r*m,m+0.6,m+0.6)}catch(e){}}
+function wrap(c,t,max){const w=t.split(' ');const L=[];let l='';for(const x of w){const y=l?l+' '+x:x;if(c.measureText(y).width>max&&l){L.push(l);l=x}else l=y}if(l)L.push(l);return L}
+function fit(c,t,font,max,start,min){let f=start;do{c.font=font(f);f--}while(c.measureText(t).width>max&&f>min);return f}
+function draw(cv,nm,i){
+const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);
+c.setTransform(S,0,0,S,0,0);c.letterSpacing='0px';c.textAlign='center';c.textBaseline='alphabetic';
+if(tpl.complete&&tpl.naturalWidth)c.drawImage(tpl,0,0,TW,TH);else{c.fillStyle='#fff';c.fillRect(0,0,TW,TH)}
+if(logo.complete&&logo.naturalWidth){c.save();c.globalCompositeOperation='multiply';c.globalAlpha=0.10;const lw=560,lh=lw*logo.naturalHeight/logo.naturalWidth;c.drawImage(logo,527-lw/2,860-lh/2,lw,lh);c.restore()}
+const cx=527,SERIF='"Cormorant Garamond",serif',SANS='"Source Sans 3",sans-serif',INK='#2a3558';
+c.fillStyle='#4a5678';c.font='500 19px '+SANS;c.letterSpacing='1px';
+c.fillText('Nomor: '+nomor(i),cx,408);c.letterSpacing='0px';
+c.fillStyle=NAVY;fit(c,nm,f=>'italic 600 '+f+'px "Playfair Display",serif',800,58,28);
+c.fillText(nm,cx,589);
+c.fillStyle=NAVY;fit(c,$('judul').value,f=>'italic 600 '+f+'px "Playfair Display",serif',780,40,18);
+c.fillText($('judul').value,cx,730);
+const a=tgl($('tm').value),b=tgl($('ts').value);
+c.font='500 21px '+SERIF;c.fillStyle=INK;
+const p1='yang diselenggarakan oleh ',p2='DIKLAT ONLINE SAHWAHITA';
+c.font='500 22px '+SERIF;const w1=c.measureText(p1).width;c.font='700 24px '+SERIF;const w2=c.measureText(p2).width;
+c.textAlign='left';let x=cx-(w1+w2)/2;c.font='500 22px '+SERIF;c.fillText(p1,x,766);c.fillStyle=NAVY;c.font='700 24px '+SERIF;c.fillText(p2,x+w1,766);
+c.textAlign='center';c.fillStyle=INK;
+const l2='secara daring pada tanggal '+(a===b?a:a+' s.d. '+b)+', dengan durasi '+$('jp').value+' jam pelajaran.';
+fit(c,l2,f=>'500 '+f+'px '+SERIF,820,22,14);c.fillText(l2,cx,796);
+c.fillStyle=NAVY;c.font='700 24px '+SERIF;c.letterSpacing='2px';c.fillText('Daftar Materi',cx,838);c.letterSpacing='0px';
+const hw=c.measureText('Daftar Materi').width/2+40;
+c.strokeStyle=GOLD;c.lineWidth=1.5;[[130,cx-hw],[cx+hw,925]].forEach(([u,v])=>{c.beginPath();c.moveTo(u,831);c.lineTo(v,831);c.stroke()});
+const rows=parseMateri(),rpc2=Math.max(1,Math.ceil(rows.length/2)),tx=118,tw=819,gap=14,cw=(tw-gap)/2;
+const top=854,hh=22,fh=20,rh=Math.min(31,(1052-top-hh-fh)/rpc2);
+const mw=cw-92;const fu=Math.max(10,Math.min(15,Math.floor(rh*0.44)));
+for(let col=0;col<2;col++){
+const x0=tx+col*(cw+gap);
+c.fillStyle=NAVY;c.fillRect(x0,top,cw,hh);
+c.fillStyle='#fff';c.font='700 '+Math.round(hh*0.58)+'px '+SANS;c.textAlign='left';c.fillText('No',x0+10,top+hh*0.7);c.fillText('Materi',x0+42,top+hh*0.7);c.textAlign='right';c.fillText('JP',x0+cw-12,top+hh*0.7);
+for(let k=0;k<rpc2;k++){const n=col*rpc2+k;const yy=top+hh+k*rh;
+c.fillStyle=k%2?'rgba(255,255,255,0.85)':'rgba(228,235,250,0.9)';c.fillRect(x0,yy,cw,rh);
+if(n>=rows.length)continue;
+const r=rows[n];c.fillStyle='#1b2547';c.font='500 '+fu+'px '+SANS;c.textAlign='left';c.fillText(String(n+1),x0+10,yy+rh*0.62);
+c.font='500 '+fu+'px '+SANS;let L=wrap(c,r[0],mw);
+if(L.length>2){L=L.slice(0,2);let z=L[1];while(c.measureText(z+'…').width>mw&&z.length>2)z=z.slice(0,-1);L[1]=z+'…'}
+if(L.length===1)c.fillText(L[0],x0+42,yy+rh*0.62);else{c.fillText(L[0],x0+42,yy+rh/2-1);c.fillText(L[1],x0+42,yy+rh/2+fu)}
+c.textAlign='right';c.fillText(String(r[1]),x0+cw-12,yy+rh*0.62)}
+c.strokeStyle=GOLD;c.lineWidth=1.5;c.strokeRect(x0,top,cw,hh+rpc2*rh+fh)}
+const tot=rows.reduce((s,r)=>s+r[1],0),ty=top+hh+rpc2*rh;
+c.fillStyle=GOLD;c.fillRect(tx,ty,tw,fh);c.fillStyle='#fff';c.font='700 '+Math.round(fh*0.64)+'px '+SANS;
+c.textAlign='left';c.fillText('Total',tx+52,ty+fh*0.72);c.textAlign='right';c.fillText(tot+' JP',tx+tw-12,ty+fh*0.72);
+c.textAlign='center';
+qr(c,393,1166,118);c.fillStyle=NAVY;c.font='700 15px '+SANS;c.fillText('Diklat Online Sahwahita',452,1307);
+const sx=758;
+c.fillStyle=NAVY;c.font='500 24px '+SERIF;
+c.fillText(($('tempat').value?$('tempat').value+', ':'')+tgl($('tt').value),sx,1080);
+c.font='700 26px '+SERIF;c.fillText($('jab').value,sx,1106);
+if(sig&&sig.naturalWidth){const r=Math.min(420/sig.width,156/sig.height);c.drawImage(sig,sx-sig.width*r/2,1111+(156-sig.height*r)/2,sig.width*r,sig.height*r)}
+fit(c,$('ttd').value,ff=>'700 '+ff+'px '+SERIF,296,26,14);
+c.fillText($('ttd').value,761,1275);
+if($('nip').value){fit(c,$('nip').value,ff=>'700 '+ff+'px '+SANS,296,19,12);c.fillText($('nip').value,761,1308)}
+c.setTransform(1,0,0,1,0,0);
+}
+function render(){
+$('jp').value=parseMateri().reduce((s,r)=>s+r[1],0);
+const n=names();const sel=$('pil');sel.innerHTML='';
+n.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+x;sel.appendChild(o)});
+if(idx>=n.length)idx=Math.max(0,n.length-1);sel.value=idx;
+draw($('cv'),n[idx]||'Nama Peserta',idx);
+$('msg').textContent=n.length?n.length+' peserta':'Isi daftar peserta untuk mulai.';
+ids.forEach(i=>store.set('sk_'+i,$(i).value));
+}
+function load(){return document.fonts?Promise.all(['700 20px "Cormorant Garamond"','500 20px "Cormorant Garamond"','italic 600 20px "Playfair Display"','400 20px "Source Sans 3"'].map(f=>document.fonts.load(f))).catch(()=>{}):Promise.resolve()}
+ids.forEach(i=>$(i).addEventListener('input',render));
+$('pil').onchange=e=>{idx=+e.target.value;render()};
+$('prev').onclick=()=>{idx=Math.max(0,idx-1);render()};
+$('next').onclick=()=>{idx=Math.min(names().length-1,idx+1);render()};
+$('img').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{sig=im;render()};im.src=URL.createObjectURL(f)};
+$('csv').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();$('nama').value=t.split(/\r?\n/).map(l=>l.split(/[;,\t]/)[0].replace(/^"|"$/g,'').trim()).filter(Boolean).join('\n');idx=0;render()};
+function save(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;document.body.appendChild(a);a.click();a.remove();$('msg').textContent='Berkas siap: '+name}
+const safe=s=>s.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'peserta';
+$('png').onclick=()=>{const n=names();if(!n.length)return;$('cv').toBlob(b=>save('Sertifikat_'+safe(n[idx])+'_A4.png',b),'image/png')};
+$('pdf').onclick=async()=>{
+const n=names();if(!n.length){$('msg').textContent='Daftar peserta masih kosong.';return}
+if(!window.jspdf){$('msg').textContent='Pustaka PDF belum termuat. Muat ulang halaman.';return}
+const doc=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+const t=document.createElement('canvas');t.width=W;t.height=H;
+for(let i=0;i<n.length;i++){$('msg').textContent='Membuat '+(i+1)+' dari '+n.length+'…';draw(t,n[i],i);if(i)doc.addPage();doc.addImage(t.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297);await new Promise(r=>setTimeout(r))}
+save('Sertifikat_Diklat_Sahwahita.pdf',doc.output('blob'));
+};
+logo.onload=()=>load().then(render);
+load().then(render);
+
+/* ====== komunikasi ke Apps Script ====== */
+const rpc=async(fn,...args)=>{
+ if(API.indexOf('http')!==0)throw new Error('URL Apps Script belum diisi di index.html.');
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})});
+ const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data};
+const CFG=['judul','tm','ts','tempat','tt','mulai','fmt','ttd','nip','jab','materi','linkqr'];
+const say=(id,t)=>$(id).textContent=t;
+const err=e=>(e&&e.message||String(e)).replace(/^Error: /,'');
+let PW='';
+async function loadCfg(){const c=await rpc('getConfig');if(c)CFG.forEach(i=>{if(c[i]!=null)$(i).value=c[i]})}
+function initPes(){
+document.body.classList.add('pes');$('pes').hidden=false;
+$('p_kirim').onclick=async()=>{
+const f=$('p_file').files[0],nama=$('p_nama').value.trim(),nip=$('p_nip').value.trim(),sek=$('p_sek').value.trim();
+if(!nama||!nip||!sek||!f){say('p_msg','Lengkapi nama, NIP/NIPPPK, sekolah, dan bukti pembayaran.');return}
+if(!/^image\//.test(f.type)||f.size>4e6){say('p_msg','Bukti harus berupa gambar (maks. 4 MB).');return}
+$('p_kirim').disabled=true;say('p_msg','Mengirim…');
+const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(f)});
+try{say('p_msg',await rpc('submitPeserta',{nama,nip,sek,mime:f.type,b64}))}catch(e){say('p_msg',err(e))}
+$('p_kirim').disabled=false};
+$('p_cek').onclick=async()=>{
+const nip=$('p_nip').value.trim();if(!nip){say('p_msg','Isi NIP/NIPPPK terlebih dahulu.');return}
+try{const r=await rpc('cekStatus',nip);
+if(r.status!=='Disetujui'){document.body.classList.remove('ok');say('p_msg','Status: '+r.status+(r.status==='Menunggu'?' (menunggu verifikasi admin).':'.'));return}
+window.OFF=r.urut-1;$('nama').value=r.nama;idx=0;document.body.classList.add('ok');render();say('p_msg','Pembayaran disetujui. Silakan unduh sertifikat.')}
+catch(e){say('p_msg',err(e))}};
+}
+function initAdmin(){
+document.body.classList.add('lock');$('adm').hidden=false;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function listP(){
+const rows=await rpc('listPeserta',PW);
+$('tb').innerHTML='<tr><th>Urut</th><th>Nama</th><th>NIP</th><th>Sekolah</th><th>Bukti</th><th>Status</th><th></th></tr>'+rows.map(r=>`<tr><td>${esc(r.urut)}</td><td>${esc(r.nama)}</td><td>${esc(r.nip)}</td><td>${esc(r.sek)}</td><td><a href="${esc(r.bukti)}" target="_blank" rel="noopener">Lihat</a></td><td>${esc(r.status)}</td><td><button data-n="${esc(r.nip)}" data-s="Disetujui">Setujui</button> <button class="alt" data-n="${esc(r.nip)}" data-s="Ditolak">Tolak</button> <button class="alt" data-del="${esc(r.nip)}">Hapus</button></td></tr>`).join('');
+const ap=rows.filter(r=>r.status==='Disetujui'&&r.urut).sort((a,b)=>a.urut-b.urut);window.URUTS=ap.map(r=>+r.urut);$('nama').value=ap.map(r=>r.nama).join('\n');
+idx=0;render()}
+$('login').onclick=async()=>{PW=$('pw').value;try{await listP();document.body.classList.remove('lock');say('a_msg','Masuk.')}catch(e){say('a_msg',err(e))}};
+$('reload').onclick=()=>listP().catch(e=>say('a_msg',err(e)));
+$('tb').onclick=async e=>{const b=e.target.closest('button[data-n]');if(!b)return;try{await rpc('setStatus',PW,b.dataset.n,b.dataset.s);await listP()}catch(x){say('a_msg',err(x))}};
+$('tb').addEventListener('click',async e=>{const d=e.target.closest('button[data-del]');if(!d)return;
+if(d.dataset.arm!=='1'){d.dataset.arm='1';d.textContent='Yakin hapus?';setTimeout(()=>{d.dataset.arm='';d.textContent='Hapus'},4000);return}
+try{await rpc('hapusPeserta',PW,d.dataset.del);await listP();say('a_msg','Peserta dihapus.')}catch(x){say('a_msg',err(x))}});
+$('saveCfg').onclick=async()=>{const c={};CFG.forEach(i=>c[i]=$(i).value);try{await rpc('saveConfig',PW,c);say('a_msg','Pengaturan tersimpan.')}catch(e){say('a_msg',err(e))}};
+}
+loadCfg().then(()=>{render();MODE==='admin'?initAdmin():initPes()}).catch(()=>{MODE==='admin'?initAdmin():initPes()});
+</script>
+</body>
+</html>
