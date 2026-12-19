@@ -106,9 +106,10 @@ Ketut Ayu Lestari, S.Pd.</textarea>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-/* ====== PENGATURAN: tempel URL Web App Apps Script (yang berakhiran /exec) ====== */
-const API='PASTE_URL_WEB_APP_DI_SINI';
-/* ================================================================================ */
+/* ====== PENGATURAN: isi dari Supabase (Project Settings > API) ====== */
+const SUPABASE_URL='https://XXXXXXXX.supabase.co';
+const SUPABASE_KEY='PASTE_ANON_PUBLIC_KEY_DI_SINI';
+/* ===================================================================== */
 const MODE=new URLSearchParams(location.search).get('mode')||'';
 const $=id=>document.getElementById(id);
 const S=2,TW=1055,TH=1491,W=TW*S,H=TH*S,NAVY='#0f2160',GOLD='#c9971c';
@@ -213,11 +214,32 @@ save('Sertifikat_Diklat_Sahwahita.pdf',doc.output('blob'));
 logo.onload=()=>load().then(render);
 load().then(render);
 
-/* ====== komunikasi ke Apps Script ====== */
-const rpc=async(fn,...args)=>{
- if(API.indexOf('http')!==0)throw new Error('URL Apps Script belum diisi di index.html.');
- const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})});
- const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data};
+/* ====== komunikasi ke Supabase (tanpa Apps Script) ====== */
+const sb=async(path,opt={})=>{
+ if(SUPABASE_URL.indexOf('XXXXXXXX')>=0||SUPABASE_KEY.indexOf('PASTE')===0)throw new Error('SUPABASE_URL dan SUPABASE_KEY belum diisi di index.html.');
+ const r=await fetch(SUPABASE_URL+path,{...opt,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,...(opt.headers||{})}});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok)throw new Error((j&&(j.message||j.error||j.msg))||('Gagal ('+r.status+')'));
+ return j};
+const fn=(name,body)=>sb('/rest/v1/rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+const rpc=async(f,...a)=>{
+ switch(f){
+  case 'getConfig':return fn('get_config');
+  case 'saveConfig':return fn('save_config',{p_pw:a[0],p_cfg:a[1]});
+  case 'cekStatus':return fn('cek_status',{p_nip:a[0]});
+  case 'listPeserta':return fn('list_peserta',{p_pw:a[0]});
+  case 'setStatus':return fn('set_status',{p_pw:a[0],p_nip:a[1],p_status:a[2]});
+  case 'hapusPeserta':return fn('hapus_peserta',{p_pw:a[0],p_nip:a[1]});
+  case 'submitPeserta':{
+   const d=a[0];
+   const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[d.mime]||'img';
+   const path=String(d.nip).replace(/[^\w-]/g,'')+'_'+Date.now()+'.'+ext;
+   const bin=Uint8Array.from(atob(d.b64),c=>c.charCodeAt(0));
+   await sb('/storage/v1/object/bukti/'+path,{method:'POST',headers:{'Content-Type':d.mime,'x-upsert':'false'},body:bin});
+   return fn('submit_peserta',{p_nama:d.nama,p_nip:d.nip,p_sek:d.sek,p_bukti:SUPABASE_URL+'/storage/v1/object/public/bukti/'+path});
+  }
+ }
+ throw new Error('Perintah tidak dikenal: '+f)};
 const CFG=['judul','tm','ts','tempat','tt','mulai','fmt','ttd','nip','jab','materi','linkqr'];
 const say=(id,t)=>$(id).textContent=t;
 const err=e=>(e&&e.message||String(e)).replace(/^Error: /,'');
