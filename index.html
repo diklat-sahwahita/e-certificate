@@ -83,10 +83,17 @@ Materi 8 | 4</textarea>
 <label for="tplf">Ganti latar template (opsional, JPG/PNG rasio A4, mis. 1055×1491 px)</label><input id="tplf" type="file" accept="image/png,image/jpeg">
 <div class="bar" style="margin-top:8px"><button class="alt" id="tplr" type="button">Pakai template bawaan</button></div>
 <p class="hint">Sudah ada template bawaan. Template unggahan hanya berlaku di browser admin ini; agar dipakai peserta juga, simpan gambarnya sebagai template.jpg di folder yang sama dengan index.html.</p>
-<h2 style="margin-top:18px">Penandatangan</h2>
-<label for="ttd">Nama</label><input id="ttd" value="Nama Penyelenggara, S.Pd.">
-<div class="row"><div><label for="nip">NIP / keterangan</label><input id="nip" placeholder="NIP. 1980xxxx"></div><div><label for="jab">Jabatan</label><input id="jab" value="Direktur"></div></div>
-<label for="img">Ganti gambar tanda tangan/stempel (opsional, sudah ada bawaan)</label><input id="img" type="file" accept="image/png,image/jpeg">
+<h2 style="margin-top:18px">Penandatangan kiri: Narasumber</h2>
+<label for="nsnama">Nama narasumber (kosongkan jika tidak dipakai)</label><input id="nsnama" value="Nama Narasumber">
+<label for="nsjab">Jabatan</label><input id="nsjab" value="Narasumber Pelatihan">
+<label for="img2">Gambar tanda tangan narasumber (opsional)</label><input id="img2" type="file" accept="image/png,image/jpeg">
+<h2 style="margin-top:18px">Penandatangan kanan: CEO Diklat</h2>
+<label for="ttd">Nama CEO</label><input id="ttd" value="Nama CEO Diklat">
+<div class="row"><div><label for="nip">NIP / keterangan (opsional)</label><input id="nip" placeholder="NIP. 1980xxxx"></div><div><label for="jab">Jabatan</label><input id="jab" value="CEO Diklat Online Sahwahita"></div></div>
+<label for="img">Gambar tanda tangan/stempel CEO (opsional, sudah ada bawaan)</label><input id="img" type="file" accept="image/png,image/jpeg">
+<h2 style="margin-top:18px">Media sosial &amp; website (bagian bawah)</h2>
+<label for="sosmed">Nama akun YouTube / TikTok</label><input id="sosmed" value="Diklat Online Sahwahita">
+<label for="web">Alamat website</label><input id="web" value="www.sahwahita.com">
 <h2 style="margin-top:18px">Daftar peserta</h2>
 <label for="nama">Satu nama per baris</label><textarea id="nama" placeholder="Made Sari, S.Pd.&#10;Komang Adi, S.Pd.">Made Sari, S.Pd.
 Komang Adi, S.Pd.
@@ -114,8 +121,6 @@ Ketut Ayu Lestari, S.Pd.</textarea>
 const SUPABASE_URL='https://catmbnyovifpcpqdzfic.supabase.co';
 const SUPABASE_KEY='sb_publishable_mv9ZbKyTsRavYHJsieXP1g_QmsLIhkz';
 /* ===================================================================== */
-/* Logo di bagian atas sertifikat. Ubah ke true jika template.jpg Anda belum memuat logo. */
-const LOGO_ATAS=false;
 const MODE=new URLSearchParams(location.search).get('mode')||'';
 const $=id=>document.getElementById(id);
 const S=2,TW=1055,TH=1491,W=TW*S,H=TH*S,NAVY='#0f2160',GOLD='#c9971c';
@@ -123,8 +128,11 @@ const tpl=new Image();tpl.onload=()=>{if(typeof render==='function')render()};tp
 const logo=new Image();logo.src='logo.png';
 let sig=null,idx=0;
 const sg0=new Image();sg0.onload=()=>{if(!sig){sig=sg0;if(typeof render==='function')render()}};sg0.src='ttd.png';
+const logoT=new Image();logoT.onload=()=>{if(typeof render==='function')render()};logoT.src='logo_twh.png';
+const logoM=new Image();logoM.onload=()=>{if(typeof render==='function')render()};logoM.src='logo_mm.png';
+let sig2=null;const sg2=new Image();sg2.onload=()=>{if(!sig2){sig2=sg2;if(typeof render==='function')render()}};sg2.src='ttd2.png';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const ids=['judul','tm','ts','jp','tempat','tt','mulai','fmt','ttd','nip','jab','nama','materi','linkqr'];
+const ids=['judul','tm','ts','jp','tempat','tt','mulai','fmt','ttd','nip','jab','nsnama','nsjab','sosmed','web','nama','materi','linkqr'];
 const today=new Date().toISOString().slice(0,10);
 ids.forEach(i=>{const v=store.get('sk_'+i);if(v!==null)$(i).value=v});
 if(!$('tm').value)$('tm').value=today;if(!$('ts').value)$('ts').value=today;if(!$('tt').value)$('tt').value=today;
@@ -137,87 +145,124 @@ function qr(c,x,y,s){if(typeof qrcode==='undefined')return;try{const q=qrcode(0,
 function wrap(c,t,max){const w=t.split(' ');const L=[];let l='';for(const x of w){const y=l?l+' '+x:x;if(c.measureText(y).width>max&&l){L.push(l);l=x}else l=y}if(l)L.push(l);return L}
 function fit(c,t,font,max,start,min){let f=start;do{c.font=font(f);f--}while(c.measureText(t).width>max&&f>min);return f}
 let tplCustom=null;
-function logoTop(c){if(logo.complete&&logo.naturalWidth){const lw=140,lh=lw*logo.naturalHeight/logo.naturalWidth;c.drawImage(logo,TW/2-lw/2,70,lw,lh)}}
-function bgDefault(c,noLogo){
-const cx=TW/2;
+const BLUE='#1f7fd1',INK='#2a3558';
+const SANS='"Source Sans 3",sans-serif',SERIF='"Cormorant Garamond",serif';
+function rr(c,x,y,w,h,r){r=Math.min(r,h/2,w/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function pill(c,x,y,w,h,kind){
+const g=c.createLinearGradient(0,y,0,y+h);
+if(kind==='head'){g.addColorStop(0,'#5cc8f5');g.addColorStop(1,'#1f86d8')}
+else if(kind==='gold'){g.addColorStop(0,'#e7bf55');g.addColorStop(1,'#c9971c')}
+else{g.addColorStop(0,'#f6fcff');g.addColorStop(1,'#d3eaf9')}
+c.save();c.shadowColor='rgba(31,127,209,0.22)';c.shadowBlur=7*S;c.shadowOffsetY=2*S;
+c.fillStyle=g;rr(c,x,y,w,h,h/2);c.fill();c.restore();
+if(kind==='soft'){c.strokeStyle='#c3e1f5';c.lineWidth=1;rr(c,x,y,w,h,h/2);c.stroke()}}
+function swoosh(c){
 c.save();
-const g=c.createRadialGradient(cx,TH*0.45,120,cx,TH*0.45,TH*0.75);g.addColorStop(0,'#fffffc');g.addColorStop(1,'#f9f3e1');
-c.fillStyle=g;c.fillRect(0,0,TW,TH);
-c.strokeStyle=NAVY;c.lineWidth=9;c.strokeRect(24,24,TW-48,TH-48);
-c.strokeStyle=GOLD;c.lineWidth=3;c.strokeRect(41,41,TW-82,TH-82);
-c.strokeStyle=NAVY;c.lineWidth=1;c.strokeRect(52,52,TW-104,TH-104);
-[[41,41,1,1],[TW-41,41,-1,1],[41,TH-41,1,-1],[TW-41,TH-41,-1,-1]].forEach(([x,y,sx,sy])=>{
-c.save();c.translate(x,y);c.scale(sx,sy);
-c.strokeStyle=GOLD;c.lineWidth=2;c.beginPath();c.arc(0,0,64,0,Math.PI/2);c.stroke();
-c.strokeStyle=NAVY;c.lineWidth=1;c.beginPath();c.arc(0,0,76,0,Math.PI/2);c.stroke();
-c.fillStyle=NAVY;c.fillRect(-17,-17,34,34);
-c.fillStyle=GOLD;c.beginPath();c.moveTo(0,-11);c.lineTo(11,0);c.lineTo(0,11);c.lineTo(-11,0);c.closePath();c.fill();
-c.restore()});
-if(!noLogo)logoTop(c);
-c.textAlign='center';c.textBaseline='alphabetic';
-c.fillStyle=NAVY;c.font='700 64px "Cormorant Garamond",serif';c.letterSpacing='12px';c.fillText('SERTIFIKAT',cx+6,292);
-c.fillStyle=GOLD;c.font='600 20px "Source Sans 3",sans-serif';c.letterSpacing='7px';c.fillText('PARTISIPASI DIKLAT ONLINE',cx+3,330);
-c.letterSpacing='0px';
-c.strokeStyle=GOLD;c.lineWidth=1.5;c.beginPath();c.moveTo(cx-190,356);c.lineTo(cx-14,356);c.moveTo(cx+14,356);c.lineTo(cx+190,356);c.stroke();
-c.fillStyle=GOLD;c.beginPath();c.moveTo(cx,348);c.lineTo(cx+8,356);c.lineTo(cx,364);c.lineTo(cx-8,356);c.closePath();c.fill();
-c.fillStyle='#2a3558';c.font='italic 500 26px "Cormorant Garamond",serif';c.fillText('Diberikan kepada',cx,505);
-c.strokeStyle=GOLD;c.lineWidth=1;c.beginPath();c.moveTo(cx-300,622);c.lineTo(cx+300,622);c.stroke();
-c.strokeStyle=GOLD;c.lineWidth=1.5;c.beginPath();c.moveTo(130,1385);c.lineTo(cx-14,1385);c.moveTo(cx+14,1385);c.lineTo(TW-130,1385);c.stroke();
-c.fillStyle=GOLD;c.beginPath();c.moveTo(cx,1377);c.lineTo(cx+8,1385);c.lineTo(cx,1393);c.lineTo(cx-8,1385);c.closePath();c.fill();
-c.fillStyle='#6b7694';c.font='500 15px "Source Sans 3",sans-serif';c.fillText('Sertifikat ini diterbitkan secara elektronik oleh Diklat Online Sahwahita',cx,1424);
+const g1=c.createLinearGradient(720,0,TW,540);g1.addColorStop(0,'#0b2a6b');g1.addColorStop(1,'#1a5fc0');
+c.fillStyle=g1;c.beginPath();c.moveTo(722,0);c.bezierCurveTo(800,130,965,255,TW,545);c.lineTo(TW,0);c.closePath();c.fill();
+const g2=c.createLinearGradient(780,0,TW,430);g2.addColorStop(0,'#1e88e5');g2.addColorStop(1,'#56ccf7');
+c.fillStyle=g2;c.beginPath();c.moveTo(790,0);c.bezierCurveTo(860,105,985,215,TW,430);c.lineTo(TW,0);c.closePath();c.fill();
+const g3=c.createLinearGradient(740,0,TW,500);g3.addColorStop(0,'#f1d174');g3.addColorStop(0.5,'#c9971c');g3.addColorStop(1,'#e8c25a');
+c.strokeStyle=g3;c.lineWidth=8;c.beginPath();c.moveTo(758,0);c.bezierCurveTo(832,118,975,235,TW,488);c.stroke();
+c.strokeStyle='rgba(255,255,255,0.55)';c.lineWidth=1.5;c.beginPath();c.moveTo(769,0);c.bezierCurveTo(842,113,982,226,TW,468);c.stroke();
 c.restore()}
+function ytIcon(c,x,y){c.fillStyle='#ff0000';rr(c,x-18,y-13,36,26,8);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(x-5,y-7);c.lineTo(x+8,y);c.lineTo(x-5,y+7);c.closePath();c.fill()}
+function ttIcon(c,x,y){c.fillStyle='#111';c.beginPath();c.arc(x,y,16,0,7);c.fill();c.lineCap='round';
+[['#25f4ee',-1.6,1.4],['#fe2c55',1.6,-1.4],['#fff',0,0]].forEach(([col,dx,dy])=>{
+c.strokeStyle=col;c.fillStyle=col;c.lineWidth=3;
+c.beginPath();c.moveTo(x+3+dx,y-9+dy);c.lineTo(x+3+dx,y+5+dy);c.stroke();
+c.beginPath();c.moveTo(x+3+dx,y-9+dy);c.quadraticCurveTo(x+4+dx,y-3+dy,x+10+dx,y-3+dy);c.stroke();
+c.beginPath();c.arc(x-1+dx,y+6+dy,4.5,0,7);c.fill()});c.lineCap='butt'}
+function globeIcon(c,x,y){c.strokeStyle=NAVY;c.lineWidth=2;c.beginPath();c.arc(x,y,14,0,7);c.stroke();c.beginPath();c.ellipse(x,y,6,14,0,0,7);c.stroke();c.beginPath();c.moveTo(x-14,y);c.lineTo(x+14,y);c.moveTo(x-11,y-7);c.lineTo(x+11,y-7);c.moveTo(x-11,y+7);c.lineTo(x+11,y+7);c.stroke()}
+function bgDefault(c){
+const cx=TW/2;c.save();
+c.fillStyle='#fff';c.fillRect(0,0,TW,TH);
+swoosh(c);
+c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=NAVY;
+const tt='SERTIFIKAT PELATIHAN';c.letterSpacing='6px';let f=52;do{c.font='700 '+f+'px '+SERIF;f--}while(c.measureText(tt).width>640&&f>24);
+c.fillText(tt,cx+3,222);c.letterSpacing='0px';
+c.fillStyle=INK;c.font='400 20px '+SANS;c.fillText('Diberikan kepada :',cx,313);
+pill(c,437,1357,564,46,'soft');ytIcon(c,473,1380);ttIcon(c,519,1380);globeIcon(c,780,1380);
+c.fillStyle='#6b7694';c.font='400 13px '+SANS;c.fillText('Sertifikat ini diterbitkan secara elektronik oleh Diklat Online Sahwahita',719,1432);
+c.restore()}
+function drawLogos(c){
+/* urutan: Tut Wuri Handayani | Diklat Online Sahwahita (tepat di tengah halaman) | Merdeka Mengajar */
+const L=[logoT,logo,logoM];
+if(!L.some(im=>im&&im.complete&&im.naturalWidth))return;
+const slot=112,gap=14,pad=22,h=68,ph=h+28,y0=30,cxp=TW/2;
+const tw=slot*3+gap*2+pad*2,x0=cxp-tw/2;
+c.save();c.shadowColor='rgba(31,127,209,0.18)';c.shadowBlur=8*S;c.shadowOffsetY=2*S;c.fillStyle='#e7f6fd';rr(c,x0,y0,tw,ph,ph/2);c.fill();c.restore();
+c.strokeStyle='#cdeaf8';c.lineWidth=1.5;rr(c,x0,y0,tw,ph,ph/2);c.stroke();
+L.forEach((im,k)=>{if(!(im&&im.complete&&im.naturalWidth))return;const r=Math.min(slot/im.naturalWidth,h/im.naturalHeight),w=im.naturalWidth*r,hh=im.naturalHeight*r;
+const sx=x0+pad+k*(slot+gap);c.drawImage(im,sx+(slot-w)/2,y0+(ph-hh)/2,w,hh)})}
 function draw(cv,nm,i){
 const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);
 c.setTransform(S,0,0,S,0,0);c.letterSpacing='0px';c.textAlign='center';c.textBaseline='alphabetic';
-const T=(tplCustom&&tplCustom.naturalWidth)?tplCustom:tpl;if(T.complete&&T.naturalWidth){c.drawImage(T,0,0,TW,TH);if(LOGO_ATAS)logoTop(c)}else bgDefault(c);
-if(logo.complete&&logo.naturalWidth){c.save();c.globalCompositeOperation='multiply';c.globalAlpha=0.10;const lw=560,lh=lw*logo.naturalHeight/logo.naturalWidth;c.drawImage(logo,527-lw/2,860-lh/2,lw,lh);c.restore()}
-const cx=527,SERIF='"Cormorant Garamond",serif',SANS='"Source Sans 3",sans-serif',INK='#2a3558';
-c.fillStyle='#4a5678';c.font='500 19px '+SANS;c.letterSpacing='1px';
-c.fillText('Nomor: '+nomor(i),cx,408);c.letterSpacing='0px';
-c.fillStyle=NAVY;fit(c,nm,f=>'italic 600 '+f+'px "Playfair Display",serif',800,58,28);
-c.fillText(nm,cx,589);
-c.fillStyle=NAVY;fit(c,$('judul').value,f=>'italic 600 '+f+'px "Playfair Display",serif',780,40,18);
-c.fillText($('judul').value,cx,730);
+const T=(tplCustom&&tplCustom.naturalWidth)?tplCustom:tpl;
+if(T.complete&&T.naturalWidth)c.drawImage(T,0,0,TW,TH);else bgDefault(c);
+drawLogos(c);
+const cx=527;
+/* pita nomor */
+c.font='600 21px '+SANS;c.letterSpacing='1px';
+const rt='NOMOR : '+nomor(i),rw=Math.max(330,c.measureText(rt).width+96),rx=cx-rw/2,ry=246,rh=38,nt=14;
+const rg=c.createLinearGradient(0,ry,0,ry+rh);rg.addColorStop(0,'#4cc3f5');rg.addColorStop(1,'#1f86d8');
+c.fillStyle=rg;c.beginPath();c.moveTo(rx,ry);c.lineTo(rx+rw,ry);c.lineTo(rx+rw-nt,ry+rh/2);c.lineTo(rx+rw,ry+rh);c.lineTo(rx,ry+rh);c.lineTo(rx+nt,ry+rh/2);c.closePath();c.fill();
+c.fillStyle='#fff';c.fillText(rt,cx,ry+rh/2+7);c.letterSpacing='0px';
+/* nama peserta */
+c.fillStyle=NAVY;fit(c,nm,f=>'italic 600 '+f+'px "Playfair Display",serif',780,44,24);c.fillText(nm,cx,368);
+const inf=(window.INFO&&INFO[nm]&&!INFO[nm].dup)?INFO[nm]:null;
+const line=inf?[inf.sek,inf.nip?('NIP: '+inf.nip):''].filter(Boolean).join(' | '):'';
+if(line){c.fillStyle=INK;fit(c,line,f=>'600 '+f+'px '+SERIF,780,21,13);c.fillText(line,cx,404)}
+c.fillStyle=INK;c.font='400 19px '+SANS;c.fillText('Telah mengikuti, menyelesaikan, dan lulus dalam pelatihan dengan tema:',cx,454);
+const tema='"'+$('judul').value+'"';let tf=22,L;
+do{c.font='700 '+tf+'px '+SANS;L=wrap(c,tema,790);tf--}while(L.length>3&&tf>14);
+c.fillStyle=GOLD;L.forEach((t,k)=>c.fillText(t,cx,486+k*28));
+const y=486+(L.length-1)*28+36;
+c.font='400 19px '+SANS;const p1='yang dilaksanakan oleh ',w1=c.measureText(p1).width;
+c.font='600 19px '+SANS;const p2='Diklat Online Sahwahita',w2=c.measureText(p2).width;
+c.textAlign='left';const x1=cx-(w1+w2)/2;
+c.fillStyle=INK;c.font='400 19px '+SANS;c.fillText(p1,x1,y);c.fillStyle=NAVY;c.font='600 19px '+SANS;c.fillText(p2,x1+w1,y);
 const a=tgl($('tm').value),b=tgl($('ts').value);
-c.font='500 21px '+SERIF;c.fillStyle=INK;
-const p1='yang diselenggarakan oleh ',p2='DIKLAT ONLINE SAHWAHITA';
-c.font='500 22px '+SERIF;const w1=c.measureText(p1).width;c.font='700 24px '+SERIF;const w2=c.measureText(p2).width;
-c.textAlign='left';let x=cx-(w1+w2)/2;c.font='500 22px '+SERIF;c.fillText(p1,x,766);c.fillStyle=NAVY;c.font='700 24px '+SERIF;c.fillText(p2,x+w1,766);
-c.textAlign='center';c.fillStyle=INK;
-const l2='secara daring pada tanggal '+(a===b?a:a+' s.d. '+b)+', dengan durasi '+$('jp').value+' jam pelajaran.';
-fit(c,l2,f=>'500 '+f+'px '+SERIF,820,22,14);c.fillText(l2,cx,796);
-c.fillStyle=NAVY;c.font='700 24px '+SERIF;c.letterSpacing='2px';c.fillText('Daftar Materi',cx,838);c.letterSpacing='0px';
-const hw=c.measureText('Daftar Materi').width/2+40;
-c.strokeStyle=GOLD;c.lineWidth=1.5;[[130,cx-hw],[cx+hw,925]].forEach(([u,v])=>{c.beginPath();c.moveTo(u,831);c.lineTo(v,831);c.stroke()});
-const rows=parseMateri(),rpc2=Math.max(1,Math.ceil(rows.length/2)),tx=118,tw=819,gap=14,cw=(tw-gap)/2;
-const top=854,hh=22,fh=20,rh=Math.min(31,(1052-top-hh-fh)/rpc2);
-const mw=cw-92;const fu=Math.max(10,Math.min(15,Math.floor(rh*0.44)));
-for(let col=0;col<2;col++){
-const x0=tx+col*(cw+gap);
-c.fillStyle=NAVY;c.fillRect(x0,top,cw,hh);
-c.fillStyle='#fff';c.font='700 '+Math.round(hh*0.58)+'px '+SANS;c.textAlign='left';c.fillText('No',x0+10,top+hh*0.7);c.fillText('Materi',x0+42,top+hh*0.7);c.textAlign='right';c.fillText('JP',x0+cw-12,top+hh*0.7);
-for(let k=0;k<rpc2;k++){const n=col*rpc2+k;const yy=top+hh+k*rh;
-c.fillStyle=k%2?'rgba(255,255,255,0.85)':'rgba(228,235,250,0.9)';c.fillRect(x0,yy,cw,rh);
-if(n>=rows.length)continue;
-const r=rows[n];c.fillStyle='#1b2547';c.font='500 '+fu+'px '+SANS;c.textAlign='left';c.fillText(String(n+1),x0+10,yy+rh*0.62);
-c.font='500 '+fu+'px '+SANS;let L=wrap(c,r[0],mw);
-if(L.length>2){L=L.slice(0,2);let z=L[1];while(c.measureText(z+'…').width>mw&&z.length>2)z=z.slice(0,-1);L[1]=z+'…'}
-if(L.length===1)c.fillText(L[0],x0+42,yy+rh*0.62);else{c.fillText(L[0],x0+42,yy+rh/2-1);c.fillText(L[1],x0+42,yy+rh/2+fu)}
-c.textAlign='right';c.fillText(String(r[1]),x0+cw-12,yy+rh*0.62)}
-c.strokeStyle=GOLD;c.lineWidth=1.5;c.strokeRect(x0,top,cw,hh+rpc2*rh+fh)}
-const tot=rows.reduce((s,r)=>s+r[1],0),ty=top+hh+rpc2*rh;
-c.fillStyle=GOLD;c.fillRect(tx,ty,tw,fh);c.fillStyle='#fff';c.font='700 '+Math.round(fh*0.64)+'px '+SANS;
-c.textAlign='left';c.fillText('Total',tx+52,ty+fh*0.72);c.textAlign='right';c.fillText(tot+' JP',tx+tw-12,ty+fh*0.72);
+c.textAlign='center';c.fillStyle=INK;c.font='400 19px '+SANS;c.fillText('melalui daring pada tanggal '+(a===b?a:a+' - '+b),cx,y+27);
+/* tabel kegiatan */
+const rows=parseMateri(),n=rows.length,X1=129,W1=55,X2=202,W2=515,X3=734,W3=191;
+const top=y+49,bot=1034,slot=Math.min(50,(bot-top)/(n+2)),ph=Math.max(18,slot-9),fs=Math.max(11,Math.min(17,Math.floor(ph*0.46)));
+const by=yy=>yy+ph/2+fs*0.35;
+pill(c,X1,top,W1,ph,'head');pill(c,X2,top,W2,ph,'head');pill(c,X3,top,W3,ph,'head');
+c.fillStyle='#fff';c.font='600 '+fs+'px '+SANS;
+c.textAlign='center';c.fillText('No',X1+W1/2,by(top));c.fillText('Jam Pelajaran',X3+W3/2,by(top));
+c.textAlign='left';c.fillText('Kegiatan Pelatihan',X2+22,by(top));
+rows.forEach((r,k)=>{const yy=top+slot*(k+1);
+pill(c,X1,yy,W1,ph,'soft');pill(c,X2,yy,W2,ph,'soft');pill(c,X3,yy,W3,ph,'soft');
+c.fillStyle='#1b2547';
+c.textAlign='center';c.font='400 '+fs+'px '+SANS;c.fillText(String(k+1),X1+W1/2,by(yy));c.fillText(r[1]?r[1]+' Jam Pelajaran':'-',X3+W3/2,by(yy));
+c.textAlign='left';fit(c,r[0],f=>'400 '+f+'px '+SANS,W2-44,fs,10);
+let t=r[0];while(c.measureText(t).width>W2-44&&t.length>3)t=t.slice(0,-1);if(t!==r[0])t=t.trimEnd()+'…';
+c.fillText(t,X2+22,by(yy))});
+const tot=rows.reduce((s,r)=>s+r[1],0),ty=top+slot*(n+1);
+pill(c,X1,ty,X2+W2-X1,ph,'soft');pill(c,X3,ty,W3,ph,'gold');
+c.textAlign='center';c.font='700 '+fs+'px '+SANS;c.fillStyle=NAVY;c.fillText('Total',(X1+X2+W2)/2,by(ty));c.fillStyle='#fff';c.fillText(tot+' Jam Pelajaran',X3+W3/2,by(ty));
+/* tempat dan tanggal terbit */
+c.textAlign='left';c.fillStyle=INK;c.font='400 18px '+SANS;
+c.fillText('Diterbitkan di',129,1088);c.fillText(': '+($('tempat').value||'-'),240,1088);
+c.fillText('Pada Tanggal',129,1114);c.fillText(': '+tgl($('tt').value),240,1114);
+/* tanda tangan */
+function blok(cxx,img,nama,jab,nip){
 c.textAlign='center';
-qr(c,393,1166,118);c.fillStyle=NAVY;c.font='700 15px '+SANS;c.fillText('Diklat Online Sahwahita',452,1307);
-const sx=758;
-c.fillStyle=NAVY;c.font='500 24px '+SERIF;
-c.fillText(($('tempat').value?$('tempat').value+', ':'')+tgl($('tt').value),sx,1080);
-c.font='700 26px '+SERIF;c.fillText($('jab').value,sx,1106);
-if(sig&&sig.naturalWidth){const r=Math.min(420/sig.width,156/sig.height);c.drawImage(sig,sx-sig.width*r/2,1111+(156-sig.height*r)/2,sig.width*r,sig.height*r)}
-fit(c,$('ttd').value,ff=>'700 '+ff+'px '+SERIF,296,26,14);
-c.fillText($('ttd').value,761,1275);
-if($('nip').value){fit(c,$('nip').value,ff=>'700 '+ff+'px '+SANS,296,19,12);c.fillText($('nip').value,761,1308)}
+if(img&&img.naturalWidth){const r=Math.min(240/img.naturalWidth,104/img.naturalHeight),w=img.naturalWidth*r,h=img.naturalHeight*r;c.drawImage(img,cxx-w/2,1130+(104-h)/2,w,h)}
+c.fillStyle='#16224a';fit(c,nama,f=>'700 '+f+'px '+SANS,300,19,12);c.fillText(nama,cxx,1256);
+let yy=1280;
+if(nip){c.font='400 15px '+SANS;c.fillText(nip,cxx,yy);yy+=22}
+fit(c,jab,f=>'400 '+f+'px '+SANS,300,17,11);c.fillText(jab,cxx,yy)}
+if($('nsnama').value.trim())blok(456,sig2,$('nsnama').value.trim(),$('nsjab').value,'');
+blok(797,sig,$('ttd').value,$('jab').value,$('nip').value);
+/* QR */
+qr(c,48,1228,126);
+c.textAlign='left';c.fillStyle=NAVY;c.font='600 15px '+SANS;c.fillText('Pindai QR Code',48,1384);
+c.fillStyle=INK;c.font='400 14px '+SANS;c.fillText('Diklat Online Sahwahita',48,1404);
+/* media sosial dan website */
+c.fillStyle=INK;fit(c,$('sosmed').value,f=>'600 '+f+'px '+SANS,205,16,11);c.fillText($('sosmed').value,545,1386);
+fit(c,$('web').value,f=>'400 '+f+'px '+SANS,180,16,11);c.fillText($('web').value,802,1386);
 c.setTransform(1,0,0,1,0,0);
 }
 function render(){
@@ -235,6 +280,7 @@ $('pil').onchange=e=>{idx=+e.target.value;render()};
 $('prev').onclick=()=>{idx=Math.max(0,idx-1);render()};
 $('next').onclick=()=>{idx=Math.min(names().length-1,idx+1);render()};
 $('img').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{sig=im;render()};im.src=URL.createObjectURL(f)};
+$('img2').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{sig2=im;render()};im.src=URL.createObjectURL(f)};
 $('tplf').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{tplCustom=im;render();$('msg').textContent='Template unggahan dipakai.'};im.onerror=()=>{$('msg').textContent='Gambar template tidak bisa dibaca.'};im.src=URL.createObjectURL(f)};
 $('tplr').onclick=()=>{tplCustom=null;$('tplf').value='';render();$('msg').textContent='Memakai template bawaan.'};
 $('csv').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();$('nama').value=t.split(/\r?\n/).map(l=>l.split(/[;,\t]/)[0].replace(/^"|"$/g,'').trim()).filter(Boolean).join('\n');idx=0;render()};
@@ -278,7 +324,7 @@ const rpc=async(f,...a)=>{
   }
  }
  throw new Error('Perintah tidak dikenal: '+f)};
-const CFG=['judul','tm','ts','tempat','tt','mulai','fmt','ttd','nip','jab','materi','linkqr'];
+const CFG=['judul','tm','ts','tempat','tt','mulai','fmt','ttd','nip','jab','nsnama','nsjab','sosmed','web','materi','linkqr'];
 const say=(id,t)=>$(id).textContent=t;
 const err=e=>(e&&e.message||String(e)).replace(/^Error: /,'');
 let PW='';
@@ -297,7 +343,7 @@ $('p_cek').onclick=async()=>{
 const nip=$('p_nip').value.trim();if(!nip){say('p_msg','Isi NIP/NIPPPK terlebih dahulu.');return}
 try{const r=await rpc('cekStatus',nip);
 if(r.status!=='Disetujui'){document.body.classList.remove('ok');say('p_msg','Status: '+r.status+(r.status==='Menunggu'?' (menunggu verifikasi admin).':'.'));return}
-window.OFF=r.urut-1;$('nama').value=r.nama;idx=0;document.body.classList.add('ok');render();say('p_msg','Pembayaran disetujui. Silakan unduh sertifikat.')}
+window.OFF=r.urut-1;$('nama').value=r.nama;window.INFO={};INFO[r.nama]={nip:r.nip||$('p_nip').value.trim(),sek:r.sek||r.sekolah||$('p_sek').value.trim()};idx=0;document.body.classList.add('ok');render();say('p_msg','Pembayaran disetujui. Silakan unduh sertifikat.')}
 catch(e){say('p_msg',err(e))}};
 }
 function initAdmin(){
@@ -306,7 +352,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 async function listP(){
 const rows=await rpc('listPeserta',PW);
 $('tb').innerHTML='<tr><th>Urut</th><th>Nama</th><th>NIP</th><th>Sekolah</th><th>Bukti</th><th>Status</th><th></th></tr>'+rows.map(r=>`<tr><td>${esc(r.urut)}</td><td>${esc(r.nama)}</td><td>${esc(r.nip)}</td><td>${esc(r.sek)}</td><td><a href="${esc(r.bukti)}" target="_blank" rel="noopener">Lihat</a></td><td>${esc(r.status)}</td><td><button data-n="${esc(r.nip)}" data-s="Disetujui">Setujui</button> <button class="alt" data-n="${esc(r.nip)}" data-s="Ditolak">Tolak</button> <button class="alt" data-del="${esc(r.nip)}">Hapus</button></td></tr>`).join('');
-const ap=rows.filter(r=>r.status==='Disetujui'&&r.urut).sort((a,b)=>a.urut-b.urut);window.URUTS=ap.map(r=>+r.urut);$('nama').value=ap.map(r=>r.nama).join('\n');
+const ap=rows.filter(r=>r.status==='Disetujui'&&r.urut).sort((a,b)=>a.urut-b.urut);window.URUTS=ap.map(r=>+r.urut);window.INFO={};ap.forEach(r=>{const o=INFO[r.nama];INFO[r.nama]=(o&&o.nip!==r.nip)?{dup:1}:{nip:r.nip,sek:r.sek}});$('nama').value=ap.map(r=>r.nama).join('\n');
 idx=0;render()}
 $('login').onclick=async()=>{PW=$('pw').value;try{await listP();document.body.classList.remove('lock');say('a_msg','Masuk.')}catch(e){say('a_msg',err(e))}};
 $('reload').onclick=()=>listP().catch(e=>say('a_msg',err(e)));
