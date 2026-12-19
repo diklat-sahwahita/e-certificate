@@ -79,6 +79,10 @@ Materi 6 | 4
 Materi 7 | 4
 Materi 8 | 4</textarea>
 <label for="linkqr">Tautan di dalam QR code</label><input id="linkqr" value="https://drive.google.com/drive/folders/1regdFv87LoedW2hzva91onqoMzvCD4ev?usp=sharing">
+<h2 style="margin-top:18px">Template sertifikat</h2>
+<label for="tplf">Ganti latar template (opsional, JPG/PNG rasio A4, mis. 1055×1491 px)</label><input id="tplf" type="file" accept="image/png,image/jpeg">
+<div class="bar" style="margin-top:8px"><button class="alt" id="tplr" type="button">Pakai template bawaan</button></div>
+<p class="hint">Sudah ada template bawaan. Template unggahan hanya berlaku di browser admin ini; agar dipakai peserta juga, simpan gambarnya sebagai template.jpg di folder yang sama dengan index.html.</p>
 <h2 style="margin-top:18px">Penandatangan</h2>
 <label for="ttd">Nama</label><input id="ttd" value="Nama Penyelenggara, S.Pd.">
 <div class="row"><div><label for="nip">NIP / keterangan</label><input id="nip" placeholder="NIP. 1980xxxx"></div><div><label for="jab">Jabatan</label><input id="jab" value="Direktur"></div></div>
@@ -110,6 +114,8 @@ Ketut Ayu Lestari, S.Pd.</textarea>
 const SUPABASE_URL='https://catmbnyovifpcpqdzfic.supabase.co';
 const SUPABASE_KEY='sb_publishable_mv9ZbKyTsRavYHJsieXP1g_QmsLIhkz';
 /* ===================================================================== */
+/* Logo di bagian atas sertifikat. Ubah ke true jika template.jpg Anda belum memuat logo. */
+const LOGO_ATAS=false;
 const MODE=new URLSearchParams(location.search).get('mode')||'';
 const $=id=>document.getElementById(id);
 const S=2,TW=1055,TH=1491,W=TW*S,H=TH*S,NAVY='#0f2160',GOLD='#c9971c';
@@ -125,15 +131,45 @@ if(!$('tm').value)$('tm').value=today;if(!$('ts').value)$('ts').value=today;if(!
 const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 const tgl=s=>s?new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
 const names=()=>$('nama').value.split('\n').map(s=>s.trim()).filter(Boolean);
-function nomor(i){const d=new Date(($('tt').value||today)+'T00:00:00');const n=String(+$('mulai').value+(window.URUTS?URUTS[i]-1:i)+(window.OFF||0)).padStart(3,'0');return $('fmt').value.replace('{n}',n).replace('{bln}',ROM[d.getMonth()]).replace('{thn}',d.getFullYear())}
+function nomor(i){const d=new Date(($('tt').value||today)+'T00:00:00');const n=String(+$('mulai').value+((window.URUTS&&URUTS[i]!=null)?URUTS[i]-1:i)+(window.OFF||0)).padStart(3,'0');return $('fmt').value.replace('{n}',n).replace('{bln}',ROM[d.getMonth()]).replace('{thn}',d.getFullYear())}
 function parseMateri(){return $('materi').value.split('\n').map(s=>s.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s*[|\t;]\s*(\d+)\s*$/);return m?[m[1],+m[2]]:[l,0]})}
 function qr(c,x,y,s){if(typeof qrcode==='undefined')return;try{const q=qrcode(0,'M');q.addData($('linkqr').value);q.make();const n=q.getModuleCount(),pad=Math.round(s*0.07),m=(s-2*pad)/n;c.fillStyle='#fff';c.fillRect(x,y,s,s);c.strokeStyle=GOLD;c.lineWidth=1.5;c.strokeRect(x,y,s,s);c.fillStyle='#0b1b3f';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))c.fillRect(x+pad+k*m,y+pad+r*m,m+0.6,m+0.6)}catch(e){}}
 function wrap(c,t,max){const w=t.split(' ');const L=[];let l='';for(const x of w){const y=l?l+' '+x:x;if(c.measureText(y).width>max&&l){L.push(l);l=x}else l=y}if(l)L.push(l);return L}
 function fit(c,t,font,max,start,min){let f=start;do{c.font=font(f);f--}while(c.measureText(t).width>max&&f>min);return f}
+let tplCustom=null;
+function logoTop(c){if(logo.complete&&logo.naturalWidth){const lw=140,lh=lw*logo.naturalHeight/logo.naturalWidth;c.drawImage(logo,TW/2-lw/2,70,lw,lh)}}
+function bgDefault(c,noLogo){
+const cx=TW/2;
+c.save();
+const g=c.createRadialGradient(cx,TH*0.45,120,cx,TH*0.45,TH*0.75);g.addColorStop(0,'#fffffc');g.addColorStop(1,'#f9f3e1');
+c.fillStyle=g;c.fillRect(0,0,TW,TH);
+c.strokeStyle=NAVY;c.lineWidth=9;c.strokeRect(24,24,TW-48,TH-48);
+c.strokeStyle=GOLD;c.lineWidth=3;c.strokeRect(41,41,TW-82,TH-82);
+c.strokeStyle=NAVY;c.lineWidth=1;c.strokeRect(52,52,TW-104,TH-104);
+[[41,41,1,1],[TW-41,41,-1,1],[41,TH-41,1,-1],[TW-41,TH-41,-1,-1]].forEach(([x,y,sx,sy])=>{
+c.save();c.translate(x,y);c.scale(sx,sy);
+c.strokeStyle=GOLD;c.lineWidth=2;c.beginPath();c.arc(0,0,64,0,Math.PI/2);c.stroke();
+c.strokeStyle=NAVY;c.lineWidth=1;c.beginPath();c.arc(0,0,76,0,Math.PI/2);c.stroke();
+c.fillStyle=NAVY;c.fillRect(-17,-17,34,34);
+c.fillStyle=GOLD;c.beginPath();c.moveTo(0,-11);c.lineTo(11,0);c.lineTo(0,11);c.lineTo(-11,0);c.closePath();c.fill();
+c.restore()});
+if(!noLogo)logoTop(c);
+c.textAlign='center';c.textBaseline='alphabetic';
+c.fillStyle=NAVY;c.font='700 64px "Cormorant Garamond",serif';c.letterSpacing='12px';c.fillText('SERTIFIKAT',cx+6,292);
+c.fillStyle=GOLD;c.font='600 20px "Source Sans 3",sans-serif';c.letterSpacing='7px';c.fillText('PARTISIPASI DIKLAT ONLINE',cx+3,330);
+c.letterSpacing='0px';
+c.strokeStyle=GOLD;c.lineWidth=1.5;c.beginPath();c.moveTo(cx-190,356);c.lineTo(cx-14,356);c.moveTo(cx+14,356);c.lineTo(cx+190,356);c.stroke();
+c.fillStyle=GOLD;c.beginPath();c.moveTo(cx,348);c.lineTo(cx+8,356);c.lineTo(cx,364);c.lineTo(cx-8,356);c.closePath();c.fill();
+c.fillStyle='#2a3558';c.font='italic 500 26px "Cormorant Garamond",serif';c.fillText('Diberikan kepada',cx,505);
+c.strokeStyle=GOLD;c.lineWidth=1;c.beginPath();c.moveTo(cx-300,622);c.lineTo(cx+300,622);c.stroke();
+c.strokeStyle=GOLD;c.lineWidth=1.5;c.beginPath();c.moveTo(130,1385);c.lineTo(cx-14,1385);c.moveTo(cx+14,1385);c.lineTo(TW-130,1385);c.stroke();
+c.fillStyle=GOLD;c.beginPath();c.moveTo(cx,1377);c.lineTo(cx+8,1385);c.lineTo(cx,1393);c.lineTo(cx-8,1385);c.closePath();c.fill();
+c.fillStyle='#6b7694';c.font='500 15px "Source Sans 3",sans-serif';c.fillText('Sertifikat ini diterbitkan secara elektronik oleh Diklat Online Sahwahita',cx,1424);
+c.restore()}
 function draw(cv,nm,i){
 const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);
 c.setTransform(S,0,0,S,0,0);c.letterSpacing='0px';c.textAlign='center';c.textBaseline='alphabetic';
-if(tpl.complete&&tpl.naturalWidth)c.drawImage(tpl,0,0,TW,TH);else{c.fillStyle='#fff';c.fillRect(0,0,TW,TH)}
+const T=(tplCustom&&tplCustom.naturalWidth)?tplCustom:tpl;if(T.complete&&T.naturalWidth){c.drawImage(T,0,0,TW,TH);if(LOGO_ATAS)logoTop(c)}else bgDefault(c);
 if(logo.complete&&logo.naturalWidth){c.save();c.globalCompositeOperation='multiply';c.globalAlpha=0.10;const lw=560,lh=lw*logo.naturalHeight/logo.naturalWidth;c.drawImage(logo,527-lw/2,860-lh/2,lw,lh);c.restore()}
 const cx=527,SERIF='"Cormorant Garamond",serif',SANS='"Source Sans 3",sans-serif',INK='#2a3558';
 c.fillStyle='#4a5678';c.font='500 19px '+SANS;c.letterSpacing='1px';
@@ -199,6 +235,8 @@ $('pil').onchange=e=>{idx=+e.target.value;render()};
 $('prev').onclick=()=>{idx=Math.max(0,idx-1);render()};
 $('next').onclick=()=>{idx=Math.min(names().length-1,idx+1);render()};
 $('img').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{sig=im;render()};im.src=URL.createObjectURL(f)};
+$('tplf').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{tplCustom=im;render();$('msg').textContent='Template unggahan dipakai.'};im.onerror=()=>{$('msg').textContent='Gambar template tidak bisa dibaca.'};im.src=URL.createObjectURL(f)};
+$('tplr').onclick=()=>{tplCustom=null;$('tplf').value='';render();$('msg').textContent='Memakai template bawaan.'};
 $('csv').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();$('nama').value=t.split(/\r?\n/).map(l=>l.split(/[;,\t]/)[0].replace(/^"|"$/g,'').trim()).filter(Boolean).join('\n');idx=0;render()};
 function save(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;document.body.appendChild(a);a.click();a.remove();$('msg').textContent='Berkas siap: '+name}
 const safe=s=>s.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'peserta';
