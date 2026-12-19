@@ -107,8 +107,8 @@ Ketut Ayu Lestari, S.Pd.</textarea>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 /* ====== PENGATURAN: isi dari Supabase (Project Settings > API) ====== */
-const SUPABASE_URL='https://XXXXXXXX.supabase.co';
-const SUPABASE_KEY='PASTE_ANON_PUBLIC_KEY_DI_SINI';
+const SUPABASE_URL='https://catmbnyovifpcpqdzfic.supabase.co';
+const SUPABASE_KEY='sb_publishable_mv9ZbKyTsRavYHJsieXP1g_QmsLIhkz';
 /* ===================================================================== */
 const MODE=new URLSearchParams(location.search).get('mode')||'';
 const $=id=>document.getElementById(id);
@@ -217,7 +217,7 @@ load().then(render);
 /* ====== komunikasi ke Supabase (tanpa Apps Script) ====== */
 const sb=async(path,opt={})=>{
  if(SUPABASE_URL.indexOf('XXXXXXXX')>=0||SUPABASE_KEY.indexOf('PASTE')===0)throw new Error('SUPABASE_URL dan SUPABASE_KEY belum diisi di index.html.');
- const r=await fetch(SUPABASE_URL+path,{...opt,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,...(opt.headers||{})}});
+ const r=await fetch(SUPABASE_URL+path,{...opt,headers:{apikey:SUPABASE_KEY,...(SUPABASE_KEY.indexOf('eyJ')===0?{Authorization:'Bearer '+SUPABASE_KEY}:{}),...(opt.headers||{})}});
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
  if(!r.ok)throw new Error((j&&(j.message||j.error||j.msg))||('Gagal ('+r.status+')'));
  return j};
